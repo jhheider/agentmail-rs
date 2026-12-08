@@ -374,3 +374,91 @@ async fn message_decodes_agent_armor_states() {
         Some(agentmail::AgentArmorUnavailableReason::PayloadTooLarge)
     );
 }
+
+#[tokio::test]
+async fn message_decodes_auth_results_opened_at_and_release_override() {
+    let (server, client) = client().await;
+    Mock::given(method("GET"))
+        .and(path("/v0/inboxes/ib_1/messages/m3"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "message_id": "m3",
+            "opened_at": "2026-12-08T10:00:00Z",
+            "authentication_results": {
+                "spf": "pass",
+                "dkim": "pass",
+                "dmarc": "pass",
+                "spf_domain": "sender.example",
+                "dkim_domain": "sender.example",
+                "dmarc_domain": "sender.example",
+                "arc_sealer": "relay.example"
+            },
+            "agent_armor": {
+                "status": "complete",
+                "verdict": "review",
+                "reason": "suspicious link",
+                "model": "armor-1",
+                "completed_at": "2026-12-08T09:59:00Z",
+                "manual_override": {
+                    "override_id": "ovr_1",
+                    "actor": {"kind": "console"},
+                    "reason": "false positive",
+                    "original_verdict": "review",
+                    "released_at": "2026-12-08T09:59:30Z"
+                }
+            }
+        })))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let msg = client.inbox("ib_1").get_message("m3").await.unwrap();
+    assert_eq!(msg.opened_at.as_deref(), Some("2026-12-08T10:00:00Z"));
+    let auth = msg.authentication_results.unwrap();
+    assert_eq!(
+        auth.spf,
+        Some(agentmail::MessageAuthenticationVerdict::Pass)
+    );
+    assert_eq!(auth.arc_sealer.as_deref(), Some("relay.example"));
+    let ovr = msg.agent_armor.unwrap().manual_override.unwrap();
+    assert_eq!(ovr.override_id, "ovr_1");
+    assert_eq!(ovr.actor.unwrap().kind.as_deref(), Some("console"));
+
+    Mock::given(method("POST"))
+        .and(path("/v0/inboxes/ib_1/messages/m3/agent-armor/release"))
+        .and(body_json(
+            serde_json::json!({ "reason": "expected invoice" }),
+        ))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "manual_override": {
+                "override_id": "ovr_2",
+                "actor": {"kind": "api_key", "api_key_id": "key_1"},
+                "reason": "expected invoice",
+                "original_verdict": "review",
+                "released_at": "2026-12-08T10:05:00Z"
+            }
+        })))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let released = client
+        .inbox("ib_1")
+        .release_agent_armor_message(
+            "m3",
+            agentmail::ReleaseAgentArmorMessage {
+                reason: "expected invoice".into(),
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(released.manual_override.override_id, "ovr_2");
+    assert_eq!(
+        released
+            .manual_override
+            .actor
+            .unwrap()
+            .api_key_id
+            .as_deref(),
+        Some("key_1")
+    );
+}

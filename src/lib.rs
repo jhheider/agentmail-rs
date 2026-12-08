@@ -36,14 +36,15 @@
 //!
 //! # Coverage
 //!
-//! Inboxes (incl. search and authorization), threads, messages
-//! (send/reply/forward/raw/batch, open tracking), drafts (incl. attachment
-//! deltas), attachments, webhooks (incl. custom delivery headers), domains
-//! (incl. provider setup links), pods, allow/block lists, metrics
-//! (events/usage/rates), inbox events, calendars, accounts, apps, API keys
-//! (bearer and public-key), organization, auth, and agent onboarding. Every
-//! list call is paginated (`Page`), and requests carry automatic retries with
-//! backoff.
+//! Inboxes (incl. search, authorization, and files), threads, messages
+//! (send/reply/forward/raw/batch, open tracking, Agent Armor feedback and
+//! release), drafts (incl. attachment deltas), attachments, webhooks (incl.
+//! custom delivery headers and polling webhooks), forwarding, domains (incl.
+//! provider setup links), pods, allow/block lists, metrics (events/usage/rates),
+//! inbox events, audit logs, credentials, calendars, accounts, apps, API keys
+//! (bearer and public-key), organization (incl. AgentMail Labs), auth, and
+//! agent onboarding. Every list call is paginated (`Page`), and requests carry
+//! automatic retries with backoff.
 //!
 //! Not bound as REST: the official SDKs' **WebSocket / realtime** event
 //! stream is bound behind the `websockets` feature (see
@@ -83,8 +84,8 @@ pub use types::*;
 pub use verify::*;
 
 pub use client::scope::{
-    ApiKeys, Domains, Drafts, InboxScope, Inboxes, Lists, Metrics, OrgScope, PodScope, Scope,
-    Scoped, Threads, Webhooks,
+    ApiKeys, AuditLogs, Credentials, Domains, Drafts, Forwarding, InboxScope, Inboxes, Lists,
+    Metrics, OrgScope, PodScope, Scope, Scoped, Threads, Webhooks,
 };
 
 /// The production API host. Override with `Client::new(key, base_url)` for
@@ -160,8 +161,9 @@ impl Default for RetryPolicy {
     }
 }
 
-/// An authenticated handle on the AgentMail API. Cheap to clone-ish (it owns
-/// a pooled `reqwest::Client`); construct once and share by reference.
+/// An authenticated handle on the AgentMail API. Cheap to clone (it wraps an
+/// `Arc`-backed pooled `reqwest::Client`).
+#[derive(Clone)]
 pub struct Client {
     http: reqwest::Client,
     base_url: String,
@@ -190,6 +192,9 @@ impl Client {
         // `ring` as the process default (no aws-lc-rs / cmake). This is a global,
         // set-once operation: it no-ops if the host application already installed
         // a provider, so it never overrides a deliberate choice.
+        // rustls 0.23.48 deprecated `ring` in favor of `aws-lc-rs`; keep `ring`
+        // to avoid pulling in a C/cmake toolchain.
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
         Client {
             http: reqwest::Client::builder()
@@ -212,6 +217,7 @@ impl Client {
         let key = std::env::var("AGENTMAIL_API_KEY").map_err(|_| Error::MissingApiKey)?;
         let base =
             std::env::var("AGENTMAIL_BASE_URL").unwrap_or_else(|_| DEFAULT_BASE_URL.to_string());
+        #[cfg_attr(not(feature = "websockets"), allow(unused_mut))]
         let mut client = Self::new(key, base);
         #[cfg(feature = "websockets")]
         if let Ok(url) = std::env::var("AGENTMAIL_WEBSOCKET_URL") {

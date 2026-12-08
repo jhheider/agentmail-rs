@@ -21,7 +21,10 @@
 //! `AGENTMAIL_WEBSOCKET_URL` (with [`Client::from_env`]) or
 //! [`Client::with_websocket_url`].
 
-use crate::types::{CalendarAttendee, CalendarEvent, Domain, Message, Recurrence, Thread};
+use crate::types::{
+    AgentArmorManualOverride, AgentArmorResult, AuditLog, CalendarAttendee, CalendarEvent, Domain,
+    Message, Recurrence, Thread,
+};
 use crate::{Client, Error};
 use futures_util::{SinkExt, StreamExt};
 use serde::{Deserialize, Serialize};
@@ -196,7 +199,16 @@ envelope_event!(MessageComplainedEvent {
 envelope_event!(MessageRejectedEvent {
     reject: RejectPayload
 });
+envelope_event!(MessageSecurityEvent {
+    message: MessageSecurityPayload
+});
+envelope_event!(MessageSecurityOverrideEvent {
+    message: MessageSecurityOverridePayload
+});
 envelope_event!(DomainVerifiedEvent { domain: Domain });
+envelope_event!(AuditLogCreatedEvent {
+    audit_log: AuditLog
+});
 envelope_event!(CalendarEventCreatedEvent {
     calendar_event: CalendarEvent
 });
@@ -293,8 +305,43 @@ pub struct RejectPayload {
     pub reason: Option<String>,
 }
 
+/// Agent Armor analysis payload, from `message.security.completed` and
+/// `message.security.review`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct MessageSecurityPayload {
+    /// Owning organization id.
+    #[serde(default)]
+    pub organization_id: Option<String>,
+    /// Inbox the message belongs to.
+    #[serde(default)]
+    pub inbox_id: Option<String>,
+    /// Analyzed message id.
+    #[serde(default)]
+    pub message_id: Option<String>,
+    /// Completed Agent Armor analysis result.
+    pub agent_armor: AgentArmorResult,
+}
+
+/// Agent Armor manual override payload, from `message.security.override`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct MessageSecurityOverridePayload {
+    /// Owning organization id.
+    #[serde(default)]
+    pub organization_id: Option<String>,
+    /// Inbox the message belongs to.
+    #[serde(default)]
+    pub inbox_id: Option<String>,
+    /// Released message id.
+    #[serde(default)]
+    pub message_id: Option<String>,
+    /// Recorded manual override.
+    pub manual_override: AgentArmorManualOverride,
+}
+
 /// One frame from the stream.
 #[derive(Clone, Debug)]
+// Keep variants unboxed so `RealtimeEvent::MessageReceived(ev)` stays non-breaking.
+#[allow(clippy::large_enum_variant)]
 pub enum RealtimeEvent {
     /// The server accepted our [`Subscribe`] filter.
     Subscribed(Subscribed),
@@ -314,8 +361,16 @@ pub enum RealtimeEvent {
     MessageComplained(MessageComplainedEvent),
     /// The API refused to deliver an outgoing message.
     MessageRejected(MessageRejectedEvent),
+    /// Agent Armor completed security analysis on a message.
+    MessageSecurityCompleted(MessageSecurityEvent),
+    /// Agent Armor flagged a message for human review.
+    MessageSecurityReview(MessageSecurityEvent),
+    /// A message flagged by Agent Armor was manually released.
+    MessageSecurityOverride(MessageSecurityOverrideEvent),
     /// A domain finished verifying.
     DomainVerified(DomainVerifiedEvent),
+    /// An organization audit log entry was recorded.
+    AuditLogCreated(AuditLogCreatedEvent),
     /// A calendar event was created.
     CalendarEventCreated(CalendarEventCreatedEvent),
     /// A calendar event was updated (`previous` holds the old state).
@@ -422,7 +477,17 @@ fn decode_domain_event(value: serde_json::Value) -> RealtimeEvent {
         "message.bounced" => serde_json::from_value(value.clone()).map(E::MessageBounced),
         "message.complained" => serde_json::from_value(value.clone()).map(E::MessageComplained),
         "message.rejected" => serde_json::from_value(value.clone()).map(E::MessageRejected),
+        "message.security.completed" => {
+            serde_json::from_value(value.clone()).map(E::MessageSecurityCompleted)
+        }
+        "message.security.review" => {
+            serde_json::from_value(value.clone()).map(E::MessageSecurityReview)
+        }
+        "message.security.override" => {
+            serde_json::from_value(value.clone()).map(E::MessageSecurityOverride)
+        }
         "domain.verified" => serde_json::from_value(value.clone()).map(E::DomainVerified),
+        "audit_log.created" => serde_json::from_value(value.clone()).map(E::AuditLogCreated),
         "calendar.event.created" => {
             serde_json::from_value(value.clone()).map(E::CalendarEventCreated)
         }

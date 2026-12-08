@@ -233,6 +233,13 @@ pub struct Message {
     /// enabled for the organization (see [`AgentArmorResult`]).
     #[serde(default)]
     pub agent_armor: Option<AgentArmorResult>,
+    /// SPF, DKIM, DMARC, and ARC authentication results for received messages.
+    #[serde(default)]
+    pub authentication_results: Option<MessageAuthenticationResults>,
+    /// When the message was first opened (RFC 3339), when open tracking is
+    /// enabled.
+    #[serde(default)]
+    pub opened_at: Option<String>,
     /// Total message size in bytes.
     #[serde(default)]
     pub size: Option<u64>,
@@ -381,6 +388,94 @@ pub struct AgentArmorResult {
     /// Why analysis produced no verdict (unavailable results).
     #[serde(default)]
     pub unavailable_reason: Option<AgentArmorUnavailableReason>,
+    /// Manual override released by an API key or the console (complete results).
+    #[serde(default)]
+    pub manual_override: Option<AgentArmorManualOverride>,
+}
+
+/// Authentication verdict for SPF, DKIM, or DMARC on a received message.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MessageAuthenticationVerdict {
+    /// Authentication passed.
+    Pass,
+    /// Authentication failed.
+    Fail,
+    /// No authentication policy or record found.
+    None,
+    /// Neutral result.
+    Neutral,
+    /// Soft failure.
+    Softfail,
+    /// Temporary lookup or processing error.
+    Temperror,
+    /// Permanent policy or syntax error.
+    Permerror,
+    /// A verdict this client version does not recognize.
+    #[serde(other)]
+    Unknown,
+}
+
+/// Email authentication verdicts and domains for a received message.
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct MessageAuthenticationResults {
+    /// SPF verdict.
+    #[serde(default)]
+    pub spf: Option<MessageAuthenticationVerdict>,
+    /// DKIM verdict.
+    #[serde(default)]
+    pub dkim: Option<MessageAuthenticationVerdict>,
+    /// DMARC verdict.
+    #[serde(default)]
+    pub dmarc: Option<MessageAuthenticationVerdict>,
+    /// Domain evaluated for SPF.
+    #[serde(default)]
+    pub spf_domain: Option<String>,
+    /// Signing domain evaluated for DKIM.
+    #[serde(default)]
+    pub dkim_domain: Option<String>,
+    /// Domain evaluated for DMARC.
+    #[serde(default)]
+    pub dmarc_domain: Option<String>,
+    /// ARC sealer domain, when present.
+    #[serde(default)]
+    pub arc_sealer: Option<String>,
+}
+
+/// Who released a message flagged by Agent Armor: an API key or the console.
+pub type AgentArmorReleaseActor = AgentArmorFeedbackActor;
+
+/// Manual override record when a message flagged for review is released.
+#[derive(Clone, Debug, Deserialize)]
+pub struct AgentArmorManualOverride {
+    /// Unique override id.
+    pub override_id: String,
+    /// Who released the message.
+    #[serde(default)]
+    pub actor: Option<AgentArmorReleaseActor>,
+    /// Reason provided when releasing the message.
+    #[serde(default)]
+    pub reason: Option<String>,
+    /// Verdict before the release (`review`).
+    #[serde(default)]
+    pub original_verdict: Option<AgentArmorVerdict>,
+    /// Timestamp the message was released (RFC 3339).
+    #[serde(default)]
+    pub released_at: Option<String>,
+}
+
+/// Request body for `release_agent_armor_message`.
+#[derive(Clone, Debug, Serialize)]
+pub struct ReleaseAgentArmorMessage {
+    /// Why the flagged message is safe to release.
+    pub reason: String,
+}
+
+/// Response from `release_agent_armor_message`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct ReleaseAgentArmorMessageResponse {
+    /// The recorded manual override.
+    pub manual_override: AgentArmorManualOverride,
 }
 
 /// What you think of an Agent Armor verdict, for

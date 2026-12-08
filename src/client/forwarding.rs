@@ -1,5 +1,5 @@
 use crate::client::NoBody;
-use crate::client::scope::{Forwarding, Scoped};
+use crate::client::scope::{Forwarding, OrgScope, Scoped};
 use crate::{Error, types::*};
 
 impl<S: Forwarding> Scoped<'_, S> {
@@ -30,8 +30,8 @@ impl<S: Forwarding> Scoped<'_, S> {
             .await
     }
 
-    /// DELETE `{scope}/forwarding`, remove forwarding.
-    pub async fn delete_forwarding(&self) -> Result<(), Error> {
+    /// DELETE `{scope}/forwarding`, remove forwarding at this level.
+    pub async fn delete_forwarding(&self) -> Result<ForwardingConfig, Error> {
         self.client
             .request(
                 reqwest::Method::DELETE,
@@ -41,8 +41,11 @@ impl<S: Forwarding> Scoped<'_, S> {
             )
             .await
     }
+}
 
-    /// POST `{scope}/forwarding/verifications`, email a confirmation code.
+/// Forwarding destination verification exists only at the organization scope.
+impl Scoped<'_, OrgScope> {
+    /// POST `/v0/forwarding/verifications`, email a confirmation code.
     pub async fn create_forwarding_verification(
         &self,
         req: CreateForwardingVerification,
@@ -50,22 +53,22 @@ impl<S: Forwarding> Scoped<'_, S> {
         self.client
             .request(
                 reqwest::Method::POST,
-                &format!("{}/forwarding/verifications", self.base()),
+                "/v0/forwarding/verifications",
                 &[],
                 Some(&req),
             )
             .await
     }
 
-    /// POST `{scope}/forwarding/verifications/confirm`, verify the code.
+    /// POST `/v0/forwarding/verifications/confirm`, verify the code.
     pub async fn confirm_forwarding_verification(
         &self,
         req: ConfirmForwardingVerification,
-    ) -> Result<(), Error> {
+    ) -> Result<ForwardingVerificationConfirmed, Error> {
         self.client
             .request(
                 reqwest::Method::POST,
-                &format!("{}/forwarding/verifications/confirm", self.base()),
+                "/v0/forwarding/verifications/confirm",
                 &[],
                 Some(&req),
             )

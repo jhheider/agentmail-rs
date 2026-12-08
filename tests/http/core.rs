@@ -8,7 +8,11 @@ async fn sends_bearer_auth_and_decodes_success() {
         .and(header("authorization", "Bearer test-key"))
         .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
             "count": 1,
-            "inboxes": [{"inbox_id": "ib_1", "email": "x@agentmail.to"}],
+            "inboxes": [{
+                "inbox_id": "ib_1",
+                "email": "x@agentmail.to",
+                "deactivate_at": "2027-01-01T00:00:00Z"
+            }],
         })))
         .expect(1)
         .mount(&server)
@@ -17,6 +21,10 @@ async fn sends_bearer_auth_and_decodes_success() {
     let list = client.org().list_inboxes(Default::default()).await.unwrap();
     assert_eq!(list.count, 1);
     assert_eq!(list.inboxes[0].email, "x@agentmail.to");
+    assert_eq!(
+        list.inboxes[0].deactivate_at.as_deref(),
+        Some("2027-01-01T00:00:00Z")
+    );
 }
 
 #[tokio::test]
@@ -199,4 +207,23 @@ async fn authorize_inbox_exchanges_auth_token() {
         .await
         .unwrap();
     assert_eq!(result.api_key_id, "key_9");
+}
+
+#[tokio::test]
+async fn client_is_clone_and_shares_config() {
+    let (server, client) = client().await;
+    Mock::given(method("GET"))
+        .and(path("/v0/inboxes"))
+        .and(header("authorization", "Bearer test-key"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "count": 0,
+            "inboxes": []
+        })))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let cloned = client.clone();
+    let list = cloned.org().list_inboxes(Default::default()).await.unwrap();
+    assert_eq!(list.count, 0);
 }

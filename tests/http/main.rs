@@ -1,12 +1,16 @@
 mod account;
 mod apps;
 mod attachments;
+mod audit_logs;
 mod auth;
 mod calendar;
 mod common;
 mod core;
+mod credentials;
 mod domains;
 mod drafts;
+mod files;
+mod forwarding;
 mod lists;
 mod messages;
 mod messages_parity;

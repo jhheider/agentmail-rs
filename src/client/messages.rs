@@ -280,4 +280,25 @@ impl Scoped<'_, InboxScope<'_>> {
             )
             .await
     }
+
+    /// POST `/v0/inboxes/{inbox_id}/messages/{message_id}/agent-armor/release`,
+    /// manually release a message flagged for review by Agent Armor.
+    pub async fn release_agent_armor_message(
+        &self,
+        message_id: &str,
+        release: ReleaseAgentArmorMessage,
+    ) -> Result<ReleaseAgentArmorMessageResponse, Error> {
+        self.client
+            .request(
+                reqwest::Method::POST,
+                &format!(
+                    "{}/messages/{}/agent-armor/release",
+                    self.base(),
+                    urlish(message_id)
+                ),
+                &[],
+                Some(&release),
+            )
+            .await
+    }
 }

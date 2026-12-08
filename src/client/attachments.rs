@@ -19,6 +19,15 @@ impl Client {
         self.download_url(&raw.download_url).await
     }
 
+    /// Download an inbox file's bytes from its presigned `download_url`. Obtain
+    /// the [`InboxFile`] from [`crate::Scoped::get_file`] or
+    /// [`crate::Scoped::complete_file`] first (`list_files` items carry no
+    /// `download_url` and yield [`Error::NoDownloadUrl`]).
+    pub async fn download_file(&self, file: &InboxFile) -> Result<Vec<u8>, Error> {
+        let url = file.download_url.as_deref().ok_or(Error::NoDownloadUrl)?;
+        self.download_url(url).await
+    }
+
     /// GET a presigned URL without the API bearer token (it is already an
     /// authenticated URL) and return the bytes.
     async fn download_url(&self, url: &str) -> Result<Vec<u8>, Error> {

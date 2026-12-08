@@ -250,6 +250,8 @@ async fn get_organization_counts_and_limits() {
             "organization_id": "org_1",
             "inbox_count": 2, "domain_count": 1,
             "inbox_limit": 3, "domain_limit": 5,
+            "suspended_at": "2026-12-08T00:00:00Z",
+            "suspended_reason": "manual review",
             "updated_at": "2026-01-01T00:00:00Z", "created_at": "2026-01-01T00:00:00Z"
         })))
         .mount(&server)
@@ -259,6 +261,8 @@ async fn get_organization_counts_and_limits() {
     assert_eq!(org.organization_id, "org_1");
     assert_eq!(org.inbox_count, Some(2));
     assert_eq!(org.inbox_limit, Some(3));
+    assert_eq!(org.suspended_at.as_deref(), Some("2026-12-08T00:00:00Z"));
+    assert_eq!(org.suspended_reason.as_deref(), Some("manual review"));
 }
 
 #[tokio::test]

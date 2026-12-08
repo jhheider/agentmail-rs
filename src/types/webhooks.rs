@@ -162,12 +162,23 @@ pub struct PollingWebhook {
     /// handle.
     #[serde(default)]
     pub inbox_id: Option<String>,
+    /// Whether the subscription hands out events.
+    #[serde(default)]
+    pub enabled: Option<bool>,
     /// Timestamp the subscription was last updated (RFC 3339).
     #[serde(default)]
     pub updated_at: Option<String>,
     /// Timestamp the subscription was created (RFC 3339).
     #[serde(default)]
     pub created_at: Option<String>,
+}
+
+/// Request body for `update_polling_webhook`. Fields left `None` stay unchanged.
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct UpdatePollingWebhook {
+    /// Pause (`false`) or resume (`true`) the subscription.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
 }
 
 /// Response from `create_polling_webhook`: the new subscription plus the

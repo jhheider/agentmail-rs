@@ -33,6 +33,12 @@ pub struct Organization {
     /// Authentication provider type, when set.
     #[serde(default)]
     pub authentication_type: Option<String>,
+    /// When the organization was suspended (RFC 3339), if suspended.
+    #[serde(default)]
+    pub suspended_at: Option<String>,
+    /// Reason the organization was suspended, when set.
+    #[serde(default)]
+    pub suspended_reason: Option<String>,
     /// When the organization was last updated (RFC 3339).
     #[serde(default)]
     pub updated_at: Option<String>,

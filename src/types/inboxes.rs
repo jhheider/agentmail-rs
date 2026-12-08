@@ -36,6 +36,9 @@ pub struct CreateInbox {
     /// Inbox signature added to every sent message.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub signature: Option<Signature>,
+    /// Scheduled deactivation timestamp (RFC 3339).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deactivate_at: Option<String>,
 }
 
 /// Request body for `update_inbox`. Fields left `None` are omitted
@@ -54,6 +57,9 @@ pub struct UpdateInbox {
     /// Replace the inbox signature (null to remove).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub signature: Option<Signature>,
+    /// Scheduled deactivation timestamp (RFC 3339).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deactivate_at: Option<String>,
 }
 /// An agent-owned inbox, as the API returns it.
 #[derive(Clone, Debug, Deserialize)]
@@ -80,6 +86,9 @@ pub struct Inbox {
     /// Inbox signature, when set.
     #[serde(default)]
     pub signature: Option<Signature>,
+    /// Scheduled deactivation timestamp (RFC 3339), when set.
+    #[serde(default)]
+    pub deactivate_at: Option<String>,
     /// RFC 3339 last-update timestamp.
     #[serde(default)]
     pub updated_at: Option<String>,

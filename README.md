@@ -14,23 +14,32 @@
 A typed, `async` client for [AgentMail](https://agentmail.to), the email API
 for agents, with **full coverage of the AgentMail REST API** at every scope:
 
-- **Inboxes**: create / list / search / get / update / delete / authorize
+- **Inboxes**: create / list / search / get / update / delete / authorize,
+  signatures, scheduled deactivation, and **inbox files** (upload / list /
+  get / complete / delete / download)
 - **Threads**: list / filter / search / get / update / delete
 - **Messages**: send / list / filter / search / get / update / delete, reply,
-  reply-all, forward, raw source, batch get / update, open tracking
+  reply-all, forward, raw source, batch get / update, open tracking, SPF / DKIM /
+  DMARC / ARC authentication results, and Agent Armor feedback & manual release
 - **Drafts**: create / list / get / update / delete / send, attachment deltas
 - **Attachments**: fetch metadata and download bytes (presigned)
 - **Webhooks**: create / list / get / update / delete, custom delivery
-  headers, plus optional Svix signature verification
+  headers, polling webhooks (create / list / get / update / delete), plus
+  optional Svix signature verification
+- **Forwarding**: get / update / delete at org / pod / inbox scopes, plus
+  destination verification
 - **Domains**: create / list / get / update / delete, verify, zone file,
-  provider setup link
+  provider setup link, tracking status
+- **Credentials**: password / TOTP / secret / signing key / API key / passkey
+  vault, retrieve, rotate, sign, HTTP proxy, and WebAuthn register / assert
+- **Audit logs**: list organization and pod audit events
 - **Calendars**: settings, agenda, events (create / get / update / delete),
   recurring-series instances, invite responses
 - **Accounts** (human app connections) and **apps** (directory, search,
   connect flow)
 - **Pods**, **allow/block lists**, **metrics** (events + usage + rates),
-  **inbox events**, **API keys** (bearer and public-key), **organization**,
-  and **agent** sign-up / verify / attach-human
+  **inbox events**, **API keys** (bearer and public-key), **organization**
+  (incl. AgentMail Labs), and **agent** sign-up / verify / attach-human
 - **Realtime** (optional `websockets` feature): the SDKs' WebSocket event
   stream (`connect_realtime`), for agents without a public webhook URL
 - **Pagination** on every list call, `list_all_*` helpers that drain it, and
@@ -71,6 +80,10 @@ application already installs a crypto provider, that choice is respected.
   every request a single attempt; tune it with `Client::with_retry_policy`.
 - `webhook-verify` (off by default): `verify_webhook_signature` for Svix-signed
   webhook deliveries. Adds `ring` (already the rustls provider) and `base64`.
+- `websockets` (off by default): `Client::connect_realtime` for the realtime
+  event stream (`RealtimeStream`), so agents without a public webhook URL can
+  receive events. Adds `tokio-tungstenite` (rustls, webpki roots) and
+  `futures-util`.
 
 ## Install
 
@@ -142,9 +155,10 @@ cargo run --example webhook --features webhook-verify
 
 This crate binds the **entire AgentMail API** the official Python/TypeScript
 SDKs expose over REST, at **all three scopes** (organization, inbox, pod) via
-the typed scope handles above: inboxes, threads, messages, drafts,
-attachments, webhooks, domains, pods, allow/block lists, metrics, calendars,
-accounts, apps, API keys, organization, auth, and agent onboarding.
+the typed scope handles above: inboxes, inbox files, threads, messages, drafts,
+attachments, webhooks (push and polling), forwarding, domains, credentials,
+audit logs, pods, allow/block lists, metrics, calendars, accounts, apps, API
+keys, organization, auth, and agent onboarding.
 
 The official SDKs' **WebSocket / realtime** event stream is also bound here,
 behind the off-by-default `websockets` feature: `connect_realtime` yields

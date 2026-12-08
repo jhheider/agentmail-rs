@@ -193,3 +193,33 @@ async fn list_polling_webhooks_decodes_list_shape() {
     assert_eq!(list.polling_webhooks[0].webhook_id, "pwh_1");
     assert!(list.next_page_token.is_none());
 }
+
+#[tokio::test]
+async fn update_polling_webhook_toggles_enabled() {
+    let (server, client) = client().await;
+    Mock::given(method("PATCH"))
+        .and(path("/v0/inboxes/ib_1/webhooks/polling/pwh_1"))
+        .and(body_json(serde_json::json!({ "enabled": false })))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "webhook_id": "pwh_1",
+            "client_id": "ref-1",
+            "event_types": ["message.received"],
+            "inbox_id": "ib_1",
+            "enabled": false
+        })))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let updated = client
+        .inbox("ib_1")
+        .update_polling_webhook(
+            "pwh_1",
+            agentmail::UpdatePollingWebhook {
+                enabled: Some(false),
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(updated.enabled, Some(false));
+}

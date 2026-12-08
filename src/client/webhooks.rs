@@ -186,6 +186,23 @@ impl<S: Webhooks> Scoped<'_, S> {
             .await
     }
 
+    /// PATCH `{scope}/webhooks/polling/{webhook_id}`, pause or resume a polling
+    /// webhook.
+    pub async fn update_polling_webhook(
+        &self,
+        webhook_id: &str,
+        update: UpdatePollingWebhook,
+    ) -> Result<PollingWebhook, Error> {
+        self.client
+            .request(
+                reqwest::Method::PATCH,
+                &format!("{}/webhooks/polling/{}", self.base(), urlish(webhook_id)),
+                &[],
+                Some(&update),
+            )
+            .await
+    }
+
     /// DELETE `{scope}/webhooks/polling/{webhook_id}`. The API also accepts
     /// your `client_id` in place of the `webhook_id`.
     pub async fn delete_polling_webhook(&self, webhook_id: &str) -> Result<(), Error> {

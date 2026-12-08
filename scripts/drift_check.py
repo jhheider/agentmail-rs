@@ -37,6 +37,8 @@ TRAIT_SCOPES = {
     "Inboxes": ["org", "pod"],
     "AccountScopes": ["inbox", "pod"],
     "Forwarding": ["org", "inbox", "pod"],
+    "Credentials": ["org", "inbox", "pod"],
+    "AuditLogs": ["org", "pod"],
 }
 
 # types file -> spec schema family prefixes. Shared-enum and pagination
@@ -44,7 +46,7 @@ TRAIT_SCOPES = {
 FAMILY_PREFIXES = {
     "inboxes.rs": ["inboxes_"],
     "threads.rs": ["threads_"],
-    "messages.rs": ["messages_"],
+    "messages.rs": ["messages_", "agentArmor_"],
     "attachments.rs": ["attachments_"],
     "drafts.rs": ["drafts_"],
     "webhooks.rs": ["webhooks_"],
@@ -60,6 +62,10 @@ FAMILY_PREFIXES = {
     "accounts.rs": ["accounts_"],
     "apps.rs": ["apps_"],
     "calendar.rs": ["calendar_"],
+    "forwarding.rs": ["forwarding_"],
+    "audit_logs.rs": ["auditLogs_"],
+    "files.rs": ["files_"],
+    "credentials.rs": ["credentials_"],
 }
 
 # Spec schemas that are query/header parameters or wire enums, not model
@@ -80,9 +86,10 @@ IGNORE_SCHEMAS = re.compile(r"Error")
 # ApiKey permission booleans (modeled as ApiKeyPermissions = BTreeMap) and
 # raw JWK members (modeled as serde_json::Value).
 MAP_MODELED = re.compile(
-    r"^(calendar_event|calendar|account|api_key|app|domain|draft|inbox|"
-    r"label_[a-z_]+|list_entry|message|metrics|pod|webhook|organization)_"
-    r"(read|create|update|delete|send|reply|connect|share_owner)$"
+    r"^(agent_armor|audit_log|calendar_event|calendar|account|api_key|app|"
+    r"credential|domain|draft|file|inbox|label_[a-z_]+|list_entry|message|"
+    r"metrics|pod|webhook|organization)_"
+    r"(read|create|update|delete|send|reply|connect|share_owner|release|retrieve|use)$"
     r"|^(crv|kty|x|y|jwk|fingerprint|public_key)$"
 )
 
@@ -138,6 +145,8 @@ def impl_scopes(lines, upto):
         m = re.search(r"Scoped<'_,\s*([\w:]+)", line)
         if m:
             name = m.group(1).split("::")[-1]
+            if name == "OrgScope":
+                return ["org"]
             if name == "InboxScope":
                 return ["inbox"]
             if name == "PodScope":
@@ -174,6 +183,14 @@ def crate_fields():
                 body,
             ):
                 names.add(wire)
+        # Also extract fields from struct variants of `pub enum`s (e.g.
+        # tagged request enums like CreateCredential / RotateCredential).
+        for em in re.finditer(r"pub enum \w+\s*\{(.*?)\n\}", src, re.S):
+            ebody = em.group(1)
+            for vm in re.finditer(r"\{([^{}]*)\}", ebody, re.S):
+                vbody = vm.group(1)
+                names.update(re.findall(r"^\s*(?:pub\s+)?(\w+)\s*:", vbody, re.M))
+                names.update(re.findall(r'#\[serde\([^)]*rename\s*=\s*"([^"]+)"[^)]*\)\]', vbody))
         fields[file.name] = names
     return fields
 

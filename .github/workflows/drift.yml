@@ -24,7 +24,7 @@ jobs:
         id: check
         run: |
           set +e
-          python3 scripts/drift_check.py --report drift-report.md
+          python3 scripts/drift_check.py --check --report drift-report.md
           status=$?
           set -e
           if [ ! -s drift-report.md ]; then

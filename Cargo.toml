@@ -1,6 +1,6 @@
 [package]
 name = "agentmail-rs"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2024"
 # Floor set by edition 2024 (1.85) and icu/idna transitive deps (1.86).
 rust-version = "1.86"
@@ -8,7 +8,6 @@ authors = ["Jacob Heider <jhheider@gmail.com>"]
 description = "Unofficial typed Rust client for AgentMail (agentmail.to), the email API for agents."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/jhheider/agentmail-rs"
-homepage = "https://github.com/jhheider/agentmail-rs"
 documentation = "https://docs.rs/agentmail-rs"
 readme = "README.md"
 keywords = ["email", "agentmail", "api", "async", "agents"]

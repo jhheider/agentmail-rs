@@ -29,6 +29,12 @@ pub struct Domain {
     /// Whether open/click tracking is enabled for this domain.
     #[serde(default)]
     pub tracking_enabled: Option<bool>,
+    /// Verification status of custom tracking CNAME records.
+    #[serde(default)]
+    pub tracking_status: Option<String>,
+    /// Why tracking verification is in its current state, when reported.
+    #[serde(default)]
+    pub tracking_reason: Option<String>,
     /// The DNS records to add for verification and sending.
     #[serde(default)]
     pub records: Vec<VerificationRecord>,

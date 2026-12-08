@@ -152,6 +152,7 @@ async fn domain_decodes_tracking_and_inbound_flags() {
             "status": "VERIFIED", "reason": "dkim aligned",
             "feedback_enabled": true, "inbound_enabled": true,
             "subdomains_enabled": false, "tracking_enabled": true,
+            "tracking_status": "VERIFIED", "tracking_reason": "cname active",
             "records": [{"type": "TXT", "name": "mail.example.com",
                          "value": "v=spf1", "status": "VALID",
                          "reason": "matched"}],
@@ -164,6 +165,8 @@ async fn domain_decodes_tracking_and_inbound_flags() {
 
     let domain = client.org().get_domain("dom_2").await.unwrap();
     assert_eq!(domain.tracking_enabled, Some(true));
+    assert_eq!(domain.tracking_status.as_deref(), Some("VERIFIED"));
+    assert_eq!(domain.tracking_reason.as_deref(), Some("cname active"));
     assert_eq!(domain.inbound_enabled, Some(true));
     assert_eq!(domain.reason.as_deref(), Some("dkim aligned"));
     assert_eq!(domain.records[0].reason.as_deref(), Some("matched"));

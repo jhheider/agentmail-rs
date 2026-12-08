@@ -99,6 +99,17 @@ impl Forwarding for OrgScope {}
 impl Forwarding for InboxScope<'_> {}
 impl Forwarding for PodScope<'_> {}
 
+/// Scopes with credentials (org / inbox / pod).
+pub trait Credentials: Scope {}
+impl Credentials for OrgScope {}
+impl Credentials for InboxScope<'_> {}
+impl Credentials for PodScope<'_> {}
+
+/// Scopes with audit logs (org / pod).
+pub trait AuditLogs: Scope {}
+impl AuditLogs for OrgScope {}
+impl AuditLogs for PodScope<'_> {}
+
 /// Scopes with metrics (org / inbox / pod).
 pub trait Metrics: Scope {}
 impl Metrics for OrgScope {}

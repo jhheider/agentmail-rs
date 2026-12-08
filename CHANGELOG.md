@@ -5,6 +5,78 @@ All notable changes to this crate are documented here. The format follows
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 API v0 upstream is pre-1.0; expect breaking releases while it settles.
 
+## [0.7.0] - 2026-12-08
+
+Upstream catch-up to `agentmail-docs` `1184145` (zero OpenAPI drift across
+all 229 spec operations).
+
+### Added
+
+- **Credentials** at all three scopes (`org`, `inbox`, `pod`):
+  `create_credential`, `list_credentials` / `list_all_credentials`,
+  `get_credential`, `update_credential`, `delete_credential`,
+  `retrieve_credential`, `rotate_credential`, `sign_credential`,
+  `proxy_credential`, `register_passkey`, and `assert_credential`, plus the
+  `Credentials` capability trait and full password/TOTP/secret/signing-key/
+  API-key/passkey types.
+- **Inbox files** on `client.inbox(id)`: `create_file`, `list_files` /
+  `list_all_files`, `get_file`, `delete_file`, `complete_file`, and
+  `Client::download_file`.
+- **Audit logs** at `org` and `pod` scopes: `list_audit_logs` /
+  `list_all_audit_logs`, `AuditLogs` capability trait, and `AuditLog` types.
+- **Polling webhook updates**: `update_polling_webhook` (`PATCH`),
+  `UpdatePollingWebhook`, and `PollingWebhook::enabled`.
+- **Agent Armor release & realtime events**: `release_agent_armor_message`
+  (`POST .../agent-armor/release`), `AgentArmorManualOverride`,
+  `AgentArmorResult::manual_override`, plus `RealtimeEvent` variants
+  `MessageSecurityCompleted`, `MessageSecurityReview`,
+  `MessageSecurityOverride`, and `AuditLogCreated`.
+- **New model fields**: `Message::authentication_results`
+  (`MessageAuthenticationResults`, `MessageAuthenticationVerdict`) and
+  `Message::opened_at`; `Domain::tracking_status` and
+  `Domain::tracking_reason`; `Inbox::deactivate_at` (plus `CreateInbox` /
+  `UpdateInbox`); `Organization::suspended_at` and
+  `Organization::suspended_reason`.
+- Re-exported `AuditLogs`, `Credentials`, and `Forwarding` capability traits at
+  the crate root.
+- `Client` now derives `Clone` (cheap clone of the underlying pooled
+  `reqwest::Client`).
+
+### Changed (breaking)
+
+- **Forwarding aligned with the OpenAPI spec**:
+  - `ForwardingConfig::addresses` renamed to
+    `ForwardingConfig::destinations: Option<Vec<String>>` (`None` inherits from
+    parent scope; `Some(vec![])` disables forwarding at this scope).
+  - `UpdateForwarding::addresses` renamed to `UpdateForwarding::destinations`.
+  - `CreateForwardingVerification::email` renamed to `destination`;
+    `ForwardingVerification::email` replaced with `expires_at`.
+  - `ConfirmForwardingVerification::email` renamed to `destination`, and
+    `confirm_forwarding_verification` now returns
+    `ForwardingVerificationConfirmed` (`verified_at`).
+  - `delete_forwarding` now returns `Result<ForwardingConfig, Error>`.
+  - `create_forwarding_verification` and `confirm_forwarding_verification`
+    moved to `Client::org()` only (removed from inbox and pod scopes, which do
+    not exist in the API).
+
+### Fixed
+
+- `.github/workflows/drift.yml` now passes `--check` to `scripts/drift_check.py`
+  so CI fails and opens an issue when upstream drift is detected.
+- Annotated `rustls::crypto::ring::default_provider()` with `#[allow(deprecated)]`
+  ahead of `rustls` 0.23.48 while staying on `ring`.
+- Removed redundant `package.homepage` from `Cargo.toml`.
+
+## [0.6.0] - 2026-11-08
+
+### Added
+
+- **Inbox signatures**: `Signature` (`text`, `html`) on `CreateInbox`,
+  `UpdateInbox`, and `Inbox`.
+- **Email forwarding**: `Forwarding` capability trait across `org`, `inbox`, and
+  `pod` scopes with `get_forwarding`, `update_forwarding`, `delete_forwarding`,
+  `create_forwarding_verification`, and `confirm_forwarding_verification`.
+
 ## [0.5.0] - 2026-10-13
 
 ### Added

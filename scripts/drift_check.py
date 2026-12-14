@@ -37,6 +37,7 @@ TRAIT_SCOPES = {
     "Inboxes": ["org", "pod"],
     "AccountScopes": ["inbox", "pod"],
     "Forwarding": ["org", "inbox", "pod"],
+    "SmartLabels": ["org", "inbox", "pod"],
     "Credentials": ["org", "inbox", "pod"],
     "AuditLogs": ["org", "pod"],
 }
@@ -52,6 +53,7 @@ FAMILY_PREFIXES = {
     "webhooks.rs": ["webhooks_"],
     "domains.rs": ["domains_"],
     "pods.rs": ["pods_"],
+    "smart_labels.rs": ["smartLabels_"],
     "lists.rs": ["lists_"],
     "metrics.rs": ["metrics_"],
     "api_keys.rs": ["apiKeys_"],

@@ -25,6 +25,7 @@ mod messages;
 mod metrics;
 mod organizations;
 mod pods;
+mod smart_labels;
 mod threads;
 mod webhooks;
 
@@ -48,6 +49,7 @@ pub use messages::*;
 pub use metrics::*;
 pub use organizations::*;
 pub use pods::*;
+pub use smart_labels::*;
 pub use threads::*;
 pub use webhooks::*;
 

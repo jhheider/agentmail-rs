@@ -240,6 +240,10 @@ pub struct Credential {
     /// Public key metadata, when applicable.
     #[serde(default)]
     pub public_key: Option<CredentialPublicKey>,
+    /// Opaque key material the API attaches to the credential, when it
+    /// returns any.
+    #[serde(default)]
+    pub key: Option<String>,
     /// Credential version counter (absent on list items).
     #[serde(default)]
     pub version: Option<u64>,

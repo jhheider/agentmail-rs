@@ -1,7 +1,7 @@
 use crate::util::QueryBuilder;
 use serde::{Deserialize, Serialize};
 
-use super::{Attachment, SendAttachment};
+use super::{Attachment, SendAttachment, SmartLabelScore};
 
 /// Request body for `send_message`. At least one recipient in `to`
 /// and one of `text`/`html` are required by the API.
@@ -211,6 +211,11 @@ pub struct Message {
     /// Labels on the message (e.g. `received`, `unread`).
     #[serde(default)]
     pub labels: Vec<String>,
+    /// Each smart label's score on a received message, matched or not, with
+    /// the threshold it was held to. Absent on sent mail, where no smart
+    /// labels apply, and when the email could not be scored.
+    #[serde(default)]
+    pub smart_label_scores: Option<Vec<SmartLabelScore>>,
     /// RFC 3339 send/receive timestamp.
     #[serde(default)]
     pub timestamp: Option<String>,

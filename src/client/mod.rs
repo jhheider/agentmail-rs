@@ -29,6 +29,7 @@ mod metrics;
 mod organizations;
 mod pods;
 pub(crate) mod scope;
+mod smart_labels;
 mod threads;
 mod webhooks;
 

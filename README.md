@@ -28,6 +28,8 @@ for agents, with **full coverage of the AgentMail REST API** at every scope:
   optional Svix signature verification
 - **Forwarding**: get / update / delete at org / pod / inbox scopes, plus
   destination verification
+- **Smart labels**: get / update / delete at org / pod / inbox scopes, with
+  per-level inheritance and per-message scores
 - **Domains**: create / list / get / update / delete, verify, zone file,
   provider setup link, tracking status
 - **Credentials**: password / TOTP / secret / signing key / API key / passkey
@@ -156,9 +158,9 @@ cargo run --example webhook --features webhook-verify
 This crate binds the **entire AgentMail API** the official Python/TypeScript
 SDKs expose over REST, at **all three scopes** (organization, inbox, pod) via
 the typed scope handles above: inboxes, inbox files, threads, messages, drafts,
-attachments, webhooks (push and polling), forwarding, domains, credentials,
-audit logs, pods, allow/block lists, metrics, calendars, accounts, apps, API
-keys, organization, auth, and agent onboarding.
+attachments, webhooks (push and polling), forwarding, smart labels, domains,
+credentials, audit logs, pods, allow/block lists, metrics, calendars, accounts,
+apps, API keys, organization, auth, and agent onboarding.
 
 The official SDKs' **WebSocket / realtime** event stream is also bound here,
 behind the off-by-default `websockets` feature: `connect_realtime` yields

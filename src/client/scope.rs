@@ -99,6 +99,13 @@ impl Forwarding for OrgScope {}
 impl Forwarding for InboxScope<'_> {}
 impl Forwarding for PodScope<'_> {}
 
+/// Scopes with smart labels (org / inbox / pod). Each level defines its own
+/// set and inherits the levels above it.
+pub trait SmartLabels: Scope {}
+impl SmartLabels for OrgScope {}
+impl SmartLabels for InboxScope<'_> {}
+impl SmartLabels for PodScope<'_> {}
+
 /// Scopes with credentials (org / inbox / pod).
 pub trait Credentials: Scope {}
 impl Credentials for OrgScope {}

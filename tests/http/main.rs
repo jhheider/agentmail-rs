@@ -18,5 +18,6 @@ mod metrics;
 mod pods;
 #[cfg(feature = "retries")]
 mod retry;
+mod smart_labels;
 mod threads;
 mod webhooks;

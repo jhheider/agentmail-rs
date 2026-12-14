@@ -1,8 +1,8 @@
 {
   "repo": "agentmail-to/agentmail-docs",
-  "commit": "11841456fb141e4153dbedf6fc0ca700b2a406e8",
-  "pinned_at": "2026-12-08T19:58:38Z",
+  "commit": "d7bb73aceb0aed38f89c0a99f094016ad4a8563a",
+  "pinned_at": "2026-12-14T10:20:00Z",
   "note": "The AgentMail API the crate currently binds. openapi.json is served at https://docs.agentmail.to/openapi.json and is a fern build of this repo (base-openapi.json + overrides).",
   "spec_version": "1.0.0",
-  "spec_sha256": "d0b608f1bd8764725818751db03ba67f3575db1b7b7255a62d776b7f85832740"
+  "spec_sha256": "502d2628356ccb386d10fdbb77152ad249042beb13bafb0538e47ba1b6997eea"
 }

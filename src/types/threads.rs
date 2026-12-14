@@ -16,6 +16,10 @@ pub struct Thread {
     /// Labels on the thread.
     #[serde(default)]
     pub labels: Vec<String>,
+    /// Which of `labels` a smart label matched (always a subset of `labels`).
+    /// `None` on threads last written before smart labels recorded this.
+    #[serde(default)]
+    pub smart_labels: Option<Vec<String>>,
     /// Timestamp of the most recent activity (RFC 3339).
     #[serde(default)]
     pub timestamp: Option<String>,

@@ -5,6 +5,29 @@ All notable changes to this crate are documented here. The format follows
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 API v0 upstream is pre-1.0; expect breaking releases while it settles.
 
+## [0.8.0] - 2026-12-14
+
+Upstream catch-up to the live `agentmail-docs` spec as served on 2026-12-14
+(pinned to `d7bb73a`; zero OpenAPI drift across all 238 spec operations).
+
+### Added
+
+- **Smart labels** at all three scopes (`org`, `inbox`, `pod`):
+  `get_smart_labels`, `update_smart_labels` (full-set replace),
+  `delete_smart_labels`, the `SmartLabels` capability trait, and the
+  `SmartLabelsConfig` / `SmartLabel` / `InheritedSmartLabel` /
+  `SmartLabelInput` / `UpdateSmartLabels` / `SmartLabelScope` /
+  `SmartLabelScopeType` types.
+- **Message smart-label scores**: `Message::smart_label_scores`
+  (`SmartLabelScore`) on received mail the inbox's smart labels scored.
+
+### Fixed
+
+- **Thread smart-label provenance**: `Thread::smart_labels` (the labels a
+  smart label matched, a subset of `labels`).
+- **Credential key material**: `Credential::key`, the opaque key the API
+  attaches to a credential when it returns one.
+
 ## [0.7.0] - 2026-12-08
 
 Upstream catch-up to `agentmail-docs` `1184145` (zero OpenAPI drift across

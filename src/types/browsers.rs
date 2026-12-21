@@ -96,7 +96,7 @@ pub struct BrowserItem {
 /// Request body for `create_browser`.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct CreateBrowser {
-    /// Session lifetime in minutes (1–60); the API's default applies when
+    /// Session lifetime in minutes (1 to 60); the API picks the default when
     /// unset.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub duration_minutes: Option<u8>,

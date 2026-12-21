@@ -15,6 +15,7 @@ mod apps;
 mod attachments;
 mod audit_logs;
 mod auth;
+mod browsers;
 mod calendar;
 mod credentials;
 mod domains;

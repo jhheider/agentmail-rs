@@ -40,6 +40,7 @@ TRAIT_SCOPES = {
     "SmartLabels": ["org", "inbox", "pod"],
     "Credentials": ["org", "inbox", "pod"],
     "AuditLogs": ["org", "pod"],
+    "Browsers": ["org", "inbox", "pod"],
 }
 
 # types file -> spec schema family prefixes. Shared-enum and pagination
@@ -65,6 +66,7 @@ FAMILY_PREFIXES = {
     "apps.rs": ["apps_"],
     "calendar.rs": ["calendar_"],
     "forwarding.rs": ["forwarding_"],
+    "browsers.rs": ["browsers_"],
     "audit_logs.rs": ["auditLogs_"],
     "files.rs": ["files_"],
     "credentials.rs": ["credentials_"],
@@ -89,7 +91,7 @@ IGNORE_SCHEMAS = re.compile(r"Error")
 # raw JWK members (modeled as serde_json::Value).
 MAP_MODELED = re.compile(
     r"^(agent_armor|audit_log|calendar_event|calendar|account|api_key|app|"
-    r"credential|domain|draft|file|inbox|label_[a-z_]+|list_entry|message|"
+    r"credential|domain|draft|file|inbox|browser|label_[a-z_]+|list_entry|message|"
     r"metrics|pod|webhook|organization)_"
     r"(read|create|update|delete|send|reply|connect|share_owner|release|retrieve|use)$"
     r"|^(crv|kty|x|y|jwk|fingerprint|public_key)$"

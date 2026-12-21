@@ -28,6 +28,8 @@ for agents, with **full coverage of the AgentMail REST API** at every scope:
   optional Svix signature verification
 - **Forwarding**: get / update / delete at org / pod / inbox scopes, plus
   destination verification
+- **Browsers**: create / list / get / stop cloud browser sessions at org /
+  pod / inbox scopes (CDP and extension URLs while a session is active)
 - **Smart labels**: get / update / delete at org / pod / inbox scopes, with
   per-level inheritance and per-message scores
 - **Domains**: create / list / get / update / delete, verify, zone file,
@@ -159,7 +161,8 @@ This crate binds the **entire AgentMail API** the official Python/TypeScript
 SDKs expose over REST, at **all three scopes** (organization, inbox, pod) via
 the typed scope handles above: inboxes, inbox files, threads, messages, drafts,
 attachments, webhooks (push and polling), forwarding, smart labels, domains,
-credentials, audit logs, pods, allow/block lists, metrics, calendars, accounts,
+credentials, audit logs, browsers, pods, allow/block lists, metrics,
+calendars, accounts,
 apps, API keys, organization, auth, and agent onboarding.
 
 The official SDKs' **WebSocket / realtime** event stream is also bound here,

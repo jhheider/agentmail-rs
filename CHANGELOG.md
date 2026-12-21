@@ -5,6 +5,24 @@ All notable changes to this crate are documented here. The format follows
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 API v0 upstream is pre-1.0; expect breaking releases while it settles.
 
+## [0.9.0] - 2026-12-21
+
+Upstream catch-up to the live `agentmail-docs` spec as served on 2026-12-21
+(pinned to `7051e0e`; zero OpenAPI drift across all 250 spec operations).
+
+### Added
+
+- **Browsers** at all three scopes (`org`, `inbox`, `pod`): `create_browser`,
+  `list_browsers` / `list_all_browsers`, `get_browser`, and `stop_browser`,
+  plus the `Browsers` capability trait and the `Browser` / `BrowserItem` /
+  `BrowserStatus` / `BrowserList` / `BrowserListFilters` / `CreateBrowser`
+  types. `Browser` carries `cdp_url` and `extension_url` while the session is
+  active.
+- **Browser permissions**: `browser_read`, `browser_create`, and
+  `browser_update` flow through `ApiKeyPermissions`, which is modeled as a map
+  so new permission flags need no client change. The drift checker now knows
+  the `browser_*` permission family.
+
 ## [0.8.0] - 2026-12-14
 
 Upstream catch-up to the live `agentmail-docs` spec as served on 2026-12-14

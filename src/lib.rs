@@ -42,7 +42,8 @@
 //! custom delivery headers and polling webhooks), forwarding, smart labels,
 //! domains (incl. provider setup links), pods, allow/block lists, metrics
 //! (events/usage/rates),
-//! inbox events, audit logs, credentials, calendars, accounts, apps, API keys
+//! inbox events, audit logs, credentials, browsers (cloud sessions at all
+//! three scopes), calendars, accounts, apps, API keys
 //! (bearer and public-key), organization (incl. AgentMail Labs), auth, and
 //! agent onboarding. Every list call is paginated (`Page`), and requests carry
 //! automatic retries with backoff.

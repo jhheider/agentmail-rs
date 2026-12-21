@@ -3,6 +3,7 @@ mod apps;
 mod attachments;
 mod audit_logs;
 mod auth;
+mod browsers;
 mod calendar;
 mod common;
 mod core;

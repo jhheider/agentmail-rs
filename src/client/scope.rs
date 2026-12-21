@@ -117,6 +117,12 @@ pub trait AuditLogs: Scope {}
 impl AuditLogs for OrgScope {}
 impl AuditLogs for PodScope<'_> {}
 
+/// Scopes with browser sessions (org / inbox / pod).
+pub trait Browsers: Scope {}
+impl Browsers for OrgScope {}
+impl Browsers for InboxScope<'_> {}
+impl Browsers for PodScope<'_> {}
+
 /// Scopes with metrics (org / inbox / pod).
 pub trait Metrics: Scope {}
 impl Metrics for OrgScope {}

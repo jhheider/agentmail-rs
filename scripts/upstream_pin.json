@@ -1,8 +1,8 @@
 {
   "repo": "agentmail-to/agentmail-docs",
-  "commit": "d7bb73aceb0aed38f89c0a99f094016ad4a8563a",
-  "pinned_at": "2026-12-14T10:20:00Z",
-  "note": "The AgentMail API the crate currently binds. openapi.json is served at https://docs.agentmail.to/openapi.json and is a fern build of this repo (base-openapi.json + overrides).",
+  "commit": "50c2920792aa97db0b4625d319749bdfc052d3c9",
+  "pinned_at": "2026-12-21T10:00:00Z",
+  "note": "The AgentMail API the crate currently binds. `commit` is the last revision to touch openapi/openapi.yml; openapi.json is served at https://docs.agentmail.to/openapi.json (a fern build of this repo) and `spec_sha256` is the document actually compared at pinned_at.",
   "spec_version": "1.0.0",
-  "spec_sha256": "502d2628356ccb386d10fdbb77152ad249042beb13bafb0538e47ba1b6997eea"
+  "spec_sha256": "f45e436b276561f7a9f1e29adb5a1e6397460c09447f615b12656262faa29832"
 }

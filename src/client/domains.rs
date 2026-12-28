@@ -48,6 +48,42 @@ impl<S: Domains> Scoped<'_, S> {
         }
     }
 
+    /// GET `{scope}/domains/search`, full-text search (`q` required).
+    pub async fn search_domains(
+        &self,
+        query: &str,
+        filters: DomainSearchFilters,
+    ) -> Result<DomainList, Error> {
+        let mut q = filters.query();
+        q.push(("q", query.to_string()));
+        self.client
+            .request(
+                reqwest::Method::GET,
+                &format!("{}/domains/search", self.base()),
+                &q,
+                None::<&NoBody>,
+            )
+            .await
+    }
+
+    /// Every domain matching a search, draining pagination.
+    pub async fn search_all_domains(
+        &self,
+        query: &str,
+        mut filters: DomainSearchFilters,
+    ) -> Result<Vec<Domain>, Error> {
+        let mut out = Vec::new();
+        loop {
+            let page = self.search_domains(query, filters.clone()).await?;
+            let next = page.next_page_token;
+            out.extend(page.domains);
+            match next {
+                Some(token) => filters.page_token = Some(token),
+                None => return Ok(out),
+            }
+        }
+    }
+
     /// GET `{scope}/domains/{domain_id}`.
     pub async fn get_domain(&self, domain_id: &str) -> Result<Domain, Error> {
         self.client

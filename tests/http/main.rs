@@ -1,4 +1,5 @@
 mod account;
+mod addresses;
 mod apps;
 mod attachments;
 mod audit_logs;

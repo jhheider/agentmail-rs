@@ -33,4 +33,8 @@ pub struct Identity {
     /// The API key's own id.
     #[serde(default)]
     pub api_key_id: Option<String>,
+    /// Granted API permission names after scope and policy restrictions
+    /// apply. An empty list means no API permissions are granted.
+    #[serde(default)]
+    pub permissions: Vec<String>,
 }

@@ -6,6 +6,7 @@
 use crate::util::QueryBuilder;
 
 mod accounts;
+mod addresses;
 mod agent;
 mod api_keys;
 mod apps;
@@ -31,6 +32,7 @@ mod threads;
 mod webhooks;
 
 pub use accounts::*;
+pub use addresses::*;
 pub use agent::*;
 pub use api_keys::*;
 pub use apps::*;

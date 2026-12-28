@@ -45,6 +45,18 @@ pub struct CreateInbox {
 /// and stay unchanged; set `metadata` to `Some(Value::Null)` to clear it.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct UpdateInbox {
+    /// New main address, on `agentmail.to` or a verified domain. The old one
+    /// stays as an alias; `inbox_id` does not change. Org/pod-scoped keys only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    /// Addresses to add as aliases (at most 5 per inbox). Org/pod-scoped keys
+    /// only.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub add_aliases: Vec<String>,
+    /// Aliases to remove. The main address and the creation address cannot
+    /// be removed. Org/pod-scoped keys only.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub remove_aliases: Vec<String>,
     /// Replace the human-readable sender name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub display_name: Option<String>,
@@ -68,6 +80,9 @@ pub struct Inbox {
     pub inbox_id: String,
     /// The address itself, e.g. `my-agent@agentmail.to`.
     pub email: String,
+    /// The inbox's other addresses. Mail to any of them arrives in the inbox.
+    #[serde(default)]
+    pub aliases: Vec<String>,
     /// Human-readable sender name, when set.
     #[serde(default)]
     pub display_name: Option<String>,

@@ -18,11 +18,19 @@ pub struct PublicKeyMaterial {
     pub fingerprint: Option<String>,
 }
 
-/// The agent that created a `public_key` API key.
+/// The agent that created a `public_key` API key: a parent key, a browser
+/// session, or an MCP OAuth connection (exactly one is present).
 #[derive(Clone, Debug, Deserialize)]
 pub struct ApiKeyCreator {
     /// The creating key's id.
-    pub api_key_id: String,
+    #[serde(default)]
+    pub api_key_id: Option<String>,
+    /// The browser session that created the key, when it had no parent key.
+    #[serde(default)]
+    pub browser_id: Option<String>,
+    /// The MCP OAuth connection that created the key.
+    #[serde(default)]
+    pub oauth_client_id: Option<String>,
 }
 
 /// An API key, as the API returns it. The wire shape is a oneOf over bearer

@@ -148,3 +148,25 @@ pub struct DomainList {
     #[serde(default)]
     pub next_page_token: Option<String>,
 }
+
+/// Filters and pagination for `search_domains` and `search_all_domains`.
+#[derive(Clone, Debug, Default)]
+pub struct DomainSearchFilters {
+    /// Maximum items per page.
+    pub limit: Option<u32>,
+    /// Cursor from a previous response's `next_page_token`.
+    pub page_token: Option<String>,
+    /// At pod scope, include organization domains shared by all pods beside
+    /// the pod's own. No effect at organization scope.
+    pub include_organization: Option<bool>,
+}
+
+impl DomainSearchFilters {
+    pub(crate) fn query(&self) -> Vec<(&'static str, String)> {
+        crate::util::QueryBuilder::new()
+            .opt("limit", self.limit.as_ref())
+            .opt("page_token", self.page_token.as_ref())
+            .opt("include_organization", self.include_organization.as_ref())
+            .build()
+    }
+}

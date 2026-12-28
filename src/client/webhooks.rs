@@ -91,6 +91,28 @@ impl<S: Webhooks> Scoped<'_, S> {
             .await
     }
 
+    /// POST `{scope}/webhooks/{webhook_id}/rotate-secret`, replace the signing
+    /// secret. The response carries the new `secret`; the previous secret
+    /// keeps signing deliveries for `grace_period_seconds` (default 24 hours).
+    pub async fn rotate_webhook_secret(
+        &self,
+        webhook_id: &str,
+        req: RotateWebhookSecret,
+    ) -> Result<Webhook, Error> {
+        self.client
+            .request(
+                reqwest::Method::POST,
+                &format!(
+                    "{}/webhooks/{}/rotate-secret",
+                    self.base(),
+                    urlish(webhook_id)
+                ),
+                &[],
+                Some(&req),
+            )
+            .await
+    }
+
     /// GET `{scope}/webhooks/{webhook_id}/headers`, the names of the extra
     /// headers sent with each delivery (values are never returned).
     pub async fn get_webhook_headers(&self, webhook_id: &str) -> Result<WebhookHeaderNames, Error> {

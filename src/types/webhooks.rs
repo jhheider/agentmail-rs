@@ -19,6 +19,9 @@ pub struct CreateWebhook {
     /// Extra headers to send with every delivery.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub headers: Option<serde_json::Value>,
+    /// Human-readable description, up to 256 characters.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
 }
 
 /// Request body for `update_webhook`. Every field is optional; leave
@@ -44,6 +47,9 @@ pub struct UpdateWebhook {
     /// Pods to remove from the subscription.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub remove_pod_ids: Vec<String>,
+    /// New description of the webhook, up to 256 characters.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
 }
 /// A webhook subscription, as the API returns it.
 #[derive(Clone, Debug, Deserialize)]
@@ -72,6 +78,9 @@ pub struct Webhook {
     pub inbox_id: Option<String>,
     /// Whether the subscription currently delivers.
     pub enabled: bool,
+    /// Human-readable description, when set.
+    #[serde(default)]
+    pub description: Option<String>,
     /// Your own reference id, echoed back if set on creation.
     #[serde(default)]
     pub client_id: Option<String>,
@@ -204,4 +213,14 @@ pub struct PollingWebhookList {
     /// Cursor for the next page; `None` on the last page.
     #[serde(default)]
     pub next_page_token: Option<String>,
+}
+
+/// Request body for `rotate_webhook_secret`. The response carries the new
+/// signing `secret`.
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct RotateWebhookSecret {
+    /// How long the previous secret also signs deliveries, in seconds, from
+    /// `0` to `604800` (7 days). Defaults to `86400` (24 hours).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grace_period_seconds: Option<u32>,
 }

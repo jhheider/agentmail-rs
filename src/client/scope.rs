@@ -135,6 +135,11 @@ impl ApiKeys for OrgScope {}
 impl ApiKeys for InboxScope<'_> {}
 impl ApiKeys for PodScope<'_> {}
 
+/// Scopes that can check address availability (org / pod).
+pub trait Addresses: Scope {}
+impl Addresses for OrgScope {}
+impl Addresses for PodScope<'_> {}
+
 /// Scopes with domains (org / pod). Inboxes have no domains.
 pub trait Domains: Scope {}
 impl Domains for OrgScope {}

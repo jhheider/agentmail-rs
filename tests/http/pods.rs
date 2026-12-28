@@ -63,3 +63,32 @@ async fn list_and_delete_pod() {
     assert_eq!(list.count, 1);
     client.delete_pod("pod_1").await.unwrap();
 }
+
+#[tokio::test]
+async fn search_pods_sends_q_and_page_params() {
+    let (server, client) = client().await;
+    Mock::given(method("GET"))
+        .and(path("/v0/pods/search"))
+        .and(query_param("q", "team"))
+        .and(query_param("limit", "3"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "count": 1,
+            "pods": [{"pod_id": "pod_1", "name": "team-a", "client_id": "c1"}]
+        })))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let page = client
+        .search_pods(
+            "team",
+            agentmail::Page {
+                limit: Some(3),
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(page.pods[0].pod_id, "pod_1");
+    assert_eq!(page.pods[0].client_id.as_deref(), Some("c1"));
+}

@@ -5,6 +5,48 @@ All notable changes to this crate are documented here. The format follows
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 API v0 upstream is pre-1.0; expect breaking releases while it settles.
 
+## [0.10.0] - 2026-12-28
+
+Upstream catch-up to the live `agentmail-docs` spec as served on 2026-12-28
+(pinned to `654b111`; zero OpenAPI drift across all 282 spec operations).
+
+### Added
+
+- **Vault OAuth credentials and Vault MCP**: a new `oauth` credential type
+  (`CreateCredential::OAuth`, `CredentialType::OAuth`, `OAuthStatus`,
+  `Credential::{resource, status, granted_scopes, authorization_url,
+  authorization_expires_at}`), plus the MCP endpoints at all three credential
+  scopes: `list_credential_mcp_prompts` / `resources` / `resource_templates` /
+  `tools` (with `list_all_*` pagination drainers), `get_credential_mcp_prompt`,
+  `read_credential_mcp_resource`, `call_credential_mcp_tool`, and the
+  `Mcp*` types.
+- **Credential search**: `search_credentials` / `search_all_credentials`
+  (`GET {scope}/credentials/search`), plus the `origins` set on credentials
+  and the `add_origins` / `remove_origins` / `origins` update fields.
+- **Address availability**: `check_address_availability(username, domain)` at
+  the org and new `Addresses` scope trait (org / pod scopes), returning
+  `AddressAvailability`.
+- **Domain and pod search**: `search_domains` / `search_all_domains` (with
+  `DomainSearchFilters::include_organization`) and `search_pods` /
+  `search_all_pods`.
+- **Webhook secret rotation**: `rotate_webhook_secret` at org, inbox and pod
+  scopes (`RotateWebhookSecret`), and `Webhook::description`.
+- **Inbox aliases and address change**: `Inbox::aliases`, and
+  `UpdateInbox::{email, add_aliases, remove_aliases}`.
+- **Identity permissions**: `Identity::permissions`.
+- **Signing-key creators**: `ApiKeyCreator` gains `browser_id` and
+  `oauth_client_id` (and `api_key_id` is now optional, matching the one-of
+  shape).
+- **Browser live view**: `Browser::live_url`.
+
+### Changed (breaking)
+
+- **Credential `origin` to `origins`**: `Credential.origin` is now
+  `Credential.origins: Vec<String>`, and every `CreateCredential` variant
+  carries `origins: Vec<String>` (required for password, TOTP and API-key
+  credentials; empty omits it otherwise). The `CreateCredential` variants also
+  take an optional `key` lookup alias.
+
 ## [0.9.0] - 2026-12-21
 
 Upstream catch-up to the live `agentmail-docs` spec as served on 2026-12-21

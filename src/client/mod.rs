@@ -9,6 +9,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 mod accounts;
+mod addresses;
 mod agent;
 mod api_keys;
 mod apps;

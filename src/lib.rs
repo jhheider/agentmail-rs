@@ -36,14 +36,18 @@
 //!
 //! # Coverage
 //!
-//! Inboxes (incl. search, authorization, and files), threads, messages
+//! Inboxes (incl. search, authorization, aliases, address availability, and
+//! files), threads, messages
 //! (send/reply/forward/raw/batch, open tracking, Agent Armor feedback and
 //! release), drafts (incl. attachment deltas), attachments, webhooks (incl.
-//! custom delivery headers and polling webhooks), forwarding, smart labels,
-//! domains (incl. provider setup links), pods, allow/block lists, metrics
+//! custom delivery headers, secret rotation, and polling webhooks),
+//! forwarding, smart labels,
+//! domains (incl. search and provider setup links), pods (incl. search),
+//! allow/block lists, metrics
 //! (events/usage/rates),
-//! inbox events, audit logs, credentials, browsers (cloud sessions at all
-//! three scopes), calendars, accounts, apps, API keys
+//! inbox events, audit logs, credentials (incl. OAuth credentials, search,
+//! and Vault MCP prompts, resources and tools), browsers (cloud sessions at
+//! all three scopes), calendars, accounts, apps, API keys
 //! (bearer and public-key), organization (incl. AgentMail Labs), auth, and
 //! agent onboarding. Every list call is paginated (`Page`), and requests carry
 //! automatic retries with backoff.

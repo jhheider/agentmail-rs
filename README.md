@@ -15,7 +15,8 @@ A typed, `async` client for [AgentMail](https://agentmail.to), the email API
 for agents, with **full coverage of the AgentMail REST API** at every scope:
 
 - **Inboxes**: create / list / search / get / update / delete / authorize,
-  signatures, scheduled deactivation, and **inbox files** (upload / list /
+  signatures, scheduled deactivation, address change and aliases, inbound
+  address availability, and **inbox files** (upload / list /
   get / complete / delete / download)
 - **Threads**: list / filter / search / get / update / delete
 - **Messages**: send / list / filter / search / get / update / delete, reply,
@@ -24,24 +25,26 @@ for agents, with **full coverage of the AgentMail REST API** at every scope:
 - **Drafts**: create / list / get / update / delete / send, attachment deltas
 - **Attachments**: fetch metadata and download bytes (presigned)
 - **Webhooks**: create / list / get / update / delete, custom delivery
-  headers, polling webhooks (create / list / get / update / delete), plus
-  optional Svix signature verification
+  headers, secret rotation, polling webhooks (create / list / get / update /
+  delete), plus optional Svix signature verification
 - **Forwarding**: get / update / delete at org / pod / inbox scopes, plus
   destination verification
 - **Browsers**: create / list / get / stop cloud browser sessions at org /
   pod / inbox scopes (CDP and extension URLs while a session is active)
 - **Smart labels**: get / update / delete at org / pod / inbox scopes, with
   per-level inheritance and per-message scores
-- **Domains**: create / list / get / update / delete, verify, zone file,
-  provider setup link, tracking status
-- **Credentials**: password / TOTP / secret / signing key / API key / passkey
-  vault, retrieve, rotate, sign, HTTP proxy, and WebAuthn register / assert
+- **Domains**: create / list / search / get / update / delete, verify, zone
+  file, provider setup link, tracking status
+- **Credentials**: password / TOTP / secret / signing key / API key / OAuth /
+  passkey vault (with multiple origins), search, retrieve, rotate, sign, HTTP
+  proxy, WebAuthn register / assert, and **Vault MCP** (prompts, resources,
+  resource templates and tools for an OAuth credential)
 - **Audit logs**: list organization and pod audit events
 - **Calendars**: settings, agenda, events (create / get / update / delete),
   recurring-series instances, invite responses
 - **Accounts** (human app connections) and **apps** (directory, search,
   connect flow)
-- **Pods**, **allow/block lists**, **metrics** (events + usage + rates),
+- **Pods** (incl. search and address availability), **allow/block lists**, **metrics** (events + usage + rates),
   **inbox events**, **API keys** (bearer and public-key), **organization**
   (incl. AgentMail Labs), and **agent** sign-up / verify / attach-human
 - **Realtime** (optional `websockets` feature): the SDKs' WebSocket event

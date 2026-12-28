@@ -223,3 +223,52 @@ async fn update_polling_webhook_toggles_enabled() {
         .unwrap();
     assert_eq!(updated.enabled, Some(false));
 }
+
+#[tokio::test]
+async fn rotate_webhook_secret_at_each_scope() {
+    let (server, client) = client().await;
+    for p in [
+        "/v0/webhooks/wh_1/rotate-secret",
+        "/v0/inboxes/ib_1/webhooks/wh_1/rotate-secret",
+        "/v0/pods/pod_1/webhooks/wh_1/rotate-secret",
+    ] {
+        Mock::given(method("POST"))
+            .and(path(p))
+            .and(body_json(serde_json::json!({"grace_period_seconds": 3600})))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "webhook_id": "wh_1",
+                "url": "https://example.com/hook",
+                "enabled": true,
+                "secret": "whsec_new",
+                "description": "prod events"
+            })))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+
+    let req = agentmail::RotateWebhookSecret {
+        grace_period_seconds: Some(3600),
+    };
+    let org = client
+        .org()
+        .rotate_webhook_secret("wh_1", req.clone())
+        .await
+        .unwrap();
+    assert_eq!(org.secret.as_deref(), Some("whsec_new"));
+    assert_eq!(org.description.as_deref(), Some("prod events"));
+
+    let inbox = client
+        .inbox("ib_1")
+        .rotate_webhook_secret("wh_1", req.clone())
+        .await
+        .unwrap();
+    assert_eq!(inbox.webhook_id, "wh_1");
+
+    let pod = client
+        .pod("pod_1")
+        .rotate_webhook_secret("wh_1", req)
+        .await
+        .unwrap();
+    assert_eq!(pod.webhook_id, "wh_1");
+}

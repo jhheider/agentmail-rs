@@ -53,6 +53,9 @@ pub struct Browser {
     /// Chrome DevTools Protocol endpoint, present while the session is active.
     #[serde(default)]
     pub cdp_url: Option<String>,
+    /// Live view URL, present while the session is active.
+    #[serde(default)]
+    pub live_url: Option<String>,
     /// URL to load in a browser extension for this session, present while it
     /// is active.
     #[serde(default)]

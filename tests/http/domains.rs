@@ -171,3 +171,39 @@ async fn domain_decodes_tracking_and_inbound_flags() {
     assert_eq!(domain.reason.as_deref(), Some("dkim aligned"));
     assert_eq!(domain.records[0].reason.as_deref(), Some("matched"));
 }
+
+#[tokio::test]
+async fn search_domains_sends_q_and_include_organization() {
+    let (server, client) = client().await;
+    Mock::given(method("GET"))
+        .and(path("/v0/pods/pod_1/domains/search"))
+        .and(query_param("q", "example"))
+        .and(query_param("include_organization", "true"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "count": 1,
+            "domains": [{
+                "domain_id": "dom_1",
+                "domain": "mail.example.com",
+                "subdomains_enabled": true,
+                "tracking_enabled": true,
+                "client_id": "client-a"
+            }]
+        })))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let list = client
+        .pod("pod_1")
+        .search_domains(
+            "example",
+            agentmail::DomainSearchFilters {
+                include_organization: Some(true),
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(list.count, 1);
+    assert_eq!(list.domains[0].client_id.as_deref(), Some("client-a"));
+}

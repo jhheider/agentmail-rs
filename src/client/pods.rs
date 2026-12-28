@@ -39,6 +39,37 @@ impl Client {
         }
     }
 
+    /// GET /v0/pods/search, full-text search (`q` required).
+    pub async fn search_pods(&self, query: &str, page: Page) -> Result<PodList, Error> {
+        let mut q = page.query();
+        q.push(("q", query.to_string()));
+        self.request(reqwest::Method::GET, "/v0/pods/search", &q, None::<&NoBody>)
+            .await
+    }
+
+    /// Every pod matching a search, draining pagination.
+    pub async fn search_all_pods(&self, query: &str) -> Result<Vec<Pod>, Error> {
+        let mut out = Vec::new();
+        let mut token = None;
+        loop {
+            let resp = self
+                .search_pods(
+                    query,
+                    Page {
+                        limit: None,
+                        page_token: token,
+                    },
+                )
+                .await?;
+            let next = resp.next_page_token;
+            out.extend(resp.pods);
+            match next {
+                Some(t) => token = Some(t),
+                None => return Ok(out),
+            }
+        }
+    }
+
     /// GET /v0/pods/{pod_id}
     pub async fn get_pod(&self, pod_id: &str) -> Result<Pod, Error> {
         self.request(

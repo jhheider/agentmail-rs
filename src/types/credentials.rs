@@ -18,7 +18,25 @@ pub enum CredentialType {
     Passkey,
     /// API key used with `proxy_credential`.
     ApiKey,
+    /// OAuth-authorized connection to a remote resource.
+    #[serde(rename = "oauth")]
+    OAuth,
     /// A credential type this client version does not recognize.
+    #[serde(other)]
+    Unknown,
+}
+
+/// Status of an `oauth` credential's authorization.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OAuthStatus {
+    /// The user has not finished authorizing yet.
+    Pending,
+    /// Authorized and usable.
+    Active,
+    /// The grant expired or was revoked; the user must authorize again.
+    NeedsReauth,
+    /// A status this client version does not recognize.
     #[serde(other)]
     Unknown,
 }
@@ -213,9 +231,24 @@ pub struct Credential {
     /// Human-readable label.
     #[serde(default)]
     pub name: Option<String>,
-    /// Origin URL or domain associated with the credential.
+    /// Origin URLs or domains associated with the credential.
     #[serde(default)]
-    pub origin: Option<String>,
+    pub origins: Vec<String>,
+    /// The resource an `oauth` credential authorizes (e.g. an MCP server URL).
+    #[serde(default)]
+    pub resource: Option<String>,
+    /// OAuth authorization status (`pending`, `active`, `needs_reauth`).
+    #[serde(default)]
+    pub status: Option<OAuthStatus>,
+    /// Scopes the user granted, on an `oauth` credential.
+    #[serde(default)]
+    pub granted_scopes: Vec<String>,
+    /// Where the user completes consent, while the credential is pending.
+    #[serde(default)]
+    pub authorization_url: Option<String>,
+    /// When the authorization URL stops working (RFC 3339).
+    #[serde(default)]
+    pub authorization_expires_at: Option<String>,
     /// Associated user metadata.
     #[serde(default)]
     pub user: Option<CredentialUser>,
@@ -313,11 +346,14 @@ pub enum CreateCredential {
         /// Human-readable label.
         #[serde(skip_serializing_if = "Option::is_none")]
         name: Option<String>,
+        /// Optional lookup alias for the credential.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        key: Option<String>,
         /// Caller-supplied idempotency/reference id.
         #[serde(skip_serializing_if = "Option::is_none")]
         client_id: Option<String>,
-        /// Associated origin URL or domain.
-        origin: String,
+        /// Origin URLs or domains the credential is associated with.
+        origins: Vec<String>,
         /// Username metadata.
         user: PasswordUser,
         /// Password value (omit to let the vault generate one).
@@ -332,11 +368,14 @@ pub enum CreateCredential {
         /// Human-readable label.
         #[serde(skip_serializing_if = "Option::is_none")]
         name: Option<String>,
+        /// Optional lookup alias for the credential.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        key: Option<String>,
         /// Caller-supplied idempotency/reference id.
         #[serde(skip_serializing_if = "Option::is_none")]
         client_id: Option<String>,
-        /// Associated origin URL or domain.
-        origin: String,
+        /// Origin URLs or domains the credential is associated with.
+        origins: Vec<String>,
         /// Base32 TOTP secret seed.
         #[serde(skip_serializing_if = "Option::is_none")]
         seed: Option<String>,
@@ -355,12 +394,15 @@ pub enum CreateCredential {
         /// Human-readable label.
         #[serde(skip_serializing_if = "Option::is_none")]
         name: Option<String>,
+        /// Optional lookup alias for the credential.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        key: Option<String>,
         /// Caller-supplied idempotency/reference id.
         #[serde(skip_serializing_if = "Option::is_none")]
         client_id: Option<String>,
-        /// Optional associated origin URL or domain.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        origin: Option<String>,
+        /// Origin URLs or domains the credential is associated with.
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        origins: Vec<String>,
         /// Secret value to store.
         value: String,
         /// Optional expiration timestamp (RFC 3339).
@@ -372,9 +414,15 @@ pub enum CreateCredential {
         /// Human-readable label.
         #[serde(skip_serializing_if = "Option::is_none")]
         name: Option<String>,
+        /// Optional lookup alias for the credential.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        key: Option<String>,
         /// Caller-supplied idempotency/reference id.
         #[serde(skip_serializing_if = "Option::is_none")]
         client_id: Option<String>,
+        /// Origin URLs or domains the credential is associated with.
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        origins: Vec<String>,
         /// Signing algorithm.
         algorithm: SigningAlgorithm,
         /// Optional private key material (omit to generate in-vault).
@@ -389,15 +437,37 @@ pub enum CreateCredential {
         /// Human-readable label.
         #[serde(skip_serializing_if = "Option::is_none")]
         name: Option<String>,
+        /// Optional lookup alias for the credential.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        key: Option<String>,
         /// Caller-supplied idempotency/reference id.
         #[serde(skip_serializing_if = "Option::is_none")]
         client_id: Option<String>,
-        /// Target origin URL or domain.
-        origin: String,
+        /// Origin URLs or domains the credential is associated with.
+        origins: Vec<String>,
         /// API key secret value.
         value: String,
         /// How the proxy injects the API key.
         auth: ApiKeyAuth,
+        /// Optional expiration timestamp (RFC 3339).
+        #[serde(skip_serializing_if = "Option::is_none")]
+        expires_at: Option<String>,
+    },
+    /// Start an OAuth connection to a remote resource (e.g. an MCP server).
+    /// The response carries the `authorization_url` to send the user to.
+    #[serde(rename = "oauth")]
+    OAuth {
+        /// Human-readable label.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
+        /// Optional lookup alias for the credential.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        key: Option<String>,
+        /// The OAuth resource to authorize against.
+        resource: String,
+        /// Scopes to request.
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        scopes: Vec<String>,
         /// Optional expiration timestamp (RFC 3339).
         #[serde(skip_serializing_if = "Option::is_none")]
         expires_at: Option<String>,
@@ -434,6 +504,15 @@ pub struct UpdateCredentialTotp {
 /// Request body for `update_credential`. Fields left `None` stay unchanged.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct UpdateCredential {
+    /// Replace all associated origin URLs or domains.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub origins: Vec<String>,
+    /// Origins to add to the credential's set.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub add_origins: Vec<String>,
+    /// Origins to remove from the credential's set.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub remove_origins: Vec<String>,
     /// Updated credential label.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
@@ -790,4 +869,262 @@ pub struct AssertCredentialResponse {
     pub credential_id: String,
     /// The signed WebAuthn assertion response to submit to the relying party.
     pub assertion: PasskeyAuthenticationResponse,
+}
+
+/// A prompt exposed by an MCP server through an `oauth` credential
+/// (Vault MCP).
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpPrompt {
+    /// Prompt name.
+    pub name: String,
+    /// Human-readable title.
+    #[serde(default)]
+    pub title: Option<String>,
+    /// What the prompt does.
+    #[serde(default)]
+    pub description: Option<String>,
+    /// Arguments the prompt accepts.
+    #[serde(default)]
+    pub arguments: Vec<McpPromptArgument>,
+}
+
+/// One argument accepted by an MCP prompt.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpPromptArgument {
+    /// Argument name.
+    pub name: String,
+    /// What the argument is for.
+    #[serde(default)]
+    pub description: Option<String>,
+    /// Whether the argument must be supplied.
+    #[serde(default)]
+    pub required: Option<bool>,
+}
+
+/// One page of MCP prompts from `list_credential_mcp_prompts`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpPromptList {
+    /// This page of prompts.
+    #[serde(default)]
+    pub prompts: Vec<McpPrompt>,
+    /// Cursor for the next page; `None` on the last page.
+    #[serde(default, rename = "nextCursor")]
+    pub next_cursor: Option<String>,
+}
+
+/// Role of an MCP prompt message.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum McpPromptRole {
+    /// User-role message.
+    User,
+    /// Assistant-role message.
+    Assistant,
+    /// A role this client version does not recognize.
+    #[serde(other)]
+    Unknown,
+}
+
+/// A content block in an MCP prompt message or tool result.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpContent {
+    /// Content type (e.g. `text`).
+    #[serde(rename = "type")]
+    pub content_type: String,
+    /// Text content.
+    #[serde(default)]
+    pub text: Option<String>,
+    /// Base64-encoded binary content.
+    #[serde(default)]
+    pub data: Option<String>,
+    /// MIME type of the content.
+    #[serde(default, rename = "mimeType")]
+    pub mime_type: Option<String>,
+    /// URI the content refers to.
+    #[serde(default)]
+    pub uri: Option<String>,
+    /// Embedded resource payload.
+    #[serde(default)]
+    pub resource: Option<serde_json::Value>,
+}
+
+/// One message of an MCP prompt, from `get_credential_mcp_prompt`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpPromptMessage {
+    /// Message role.
+    pub role: McpPromptRole,
+    /// Message content.
+    pub content: McpContent,
+}
+
+/// Request body for `get_credential_mcp_prompt`.
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct GetMcpPrompt {
+    /// Prompt name.
+    pub name: String,
+    /// Prompt argument values, keyed by argument name.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub arguments: BTreeMap<String, String>,
+}
+
+/// Response from `get_credential_mcp_prompt`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpPromptResponse {
+    /// Description of the prompt.
+    #[serde(default)]
+    pub description: Option<String>,
+    /// The prompt's messages.
+    #[serde(default)]
+    pub messages: Vec<McpPromptMessage>,
+}
+
+/// A resource exposed by an MCP server through an `oauth` credential.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpResource {
+    /// Resource URI.
+    pub uri: String,
+    /// Resource name.
+    pub name: String,
+    /// Human-readable title.
+    #[serde(default)]
+    pub title: Option<String>,
+    /// What the resource contains.
+    #[serde(default)]
+    pub description: Option<String>,
+    /// MIME type of the resource.
+    #[serde(default, rename = "mimeType")]
+    pub mime_type: Option<String>,
+    /// Size in bytes, when known.
+    #[serde(default)]
+    pub size: Option<i64>,
+}
+
+/// One page of MCP resources from `list_credential_mcp_resources`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpResourceList {
+    /// This page of resources.
+    #[serde(default)]
+    pub resources: Vec<McpResource>,
+    /// Cursor for the next page; `None` on the last page.
+    #[serde(default, rename = "nextCursor")]
+    pub next_cursor: Option<String>,
+}
+
+/// A URI template for MCP resources.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpResourceTemplate {
+    /// The URI template.
+    #[serde(rename = "uriTemplate")]
+    pub uri_template: String,
+    /// Template name.
+    pub name: String,
+    /// Human-readable title.
+    #[serde(default)]
+    pub title: Option<String>,
+    /// What the template resolves to.
+    #[serde(default)]
+    pub description: Option<String>,
+    /// MIME type of the resources the template yields.
+    #[serde(default, rename = "mimeType")]
+    pub mime_type: Option<String>,
+}
+
+/// One page of MCP resource templates from
+/// `list_credential_mcp_resource_templates`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpResourceTemplateList {
+    /// This page of templates.
+    #[serde(default, rename = "resourceTemplates")]
+    pub resource_templates: Vec<McpResourceTemplate>,
+    /// Cursor for the next page; `None` on the last page.
+    #[serde(default, rename = "nextCursor")]
+    pub next_cursor: Option<String>,
+}
+
+/// Request body for `read_credential_mcp_resource`.
+#[derive(Clone, Debug, Serialize)]
+pub struct ReadMcpResource {
+    /// URI of the resource to read.
+    pub uri: String,
+}
+
+/// One content block read from an MCP resource.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpResourceContents {
+    /// URI of the content.
+    pub uri: String,
+    /// MIME type of the content.
+    #[serde(default, rename = "mimeType")]
+    pub mime_type: Option<String>,
+    /// Text form of the content.
+    #[serde(default)]
+    pub text: Option<String>,
+    /// Base64-encoded binary form of the content.
+    #[serde(default)]
+    pub blob: Option<String>,
+}
+
+/// Response from `read_credential_mcp_resource`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpResourceRead {
+    /// The content blocks read.
+    #[serde(default)]
+    pub contents: Vec<McpResourceContents>,
+}
+
+/// A tool exposed by an MCP server through an `oauth` credential.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpTool {
+    /// Tool name.
+    pub name: String,
+    /// Human-readable title.
+    #[serde(default)]
+    pub title: Option<String>,
+    /// What the tool does.
+    #[serde(default)]
+    pub description: Option<String>,
+    /// JSON schema of the tool's arguments.
+    #[serde(default, rename = "inputSchema")]
+    pub input_schema: Option<serde_json::Value>,
+    /// JSON schema of the tool's result, when it declares one.
+    #[serde(default, rename = "outputSchema")]
+    pub output_schema: Option<serde_json::Value>,
+    /// Tool annotations (behavior hints).
+    #[serde(default)]
+    pub annotations: Option<serde_json::Value>,
+}
+
+/// One page of MCP tools from `list_credential_mcp_tools`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpToolList {
+    /// This page of tools.
+    #[serde(default)]
+    pub tools: Vec<McpTool>,
+    /// Cursor for the next page; `None` on the last page.
+    #[serde(default, rename = "nextCursor")]
+    pub next_cursor: Option<String>,
+}
+
+/// Request body for `call_credential_mcp_tool`.
+#[derive(Clone, Debug, Serialize)]
+pub struct CallMcpTool {
+    /// Tool name.
+    pub name: String,
+    /// Tool arguments, as a JSON object; omitted when `None`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub arguments: Option<serde_json::Value>,
+}
+
+/// Response from `call_credential_mcp_tool`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct McpToolResult {
+    /// The tool's content blocks.
+    #[serde(default)]
+    pub content: Vec<McpContent>,
+    /// Structured tool output, when the tool returns one.
+    #[serde(default, rename = "structuredContent")]
+    pub structured_content: Option<serde_json::Value>,
+    /// Whether the tool reported an error.
+    #[serde(default, rename = "isError")]
+    pub is_error: Option<bool>,
 }

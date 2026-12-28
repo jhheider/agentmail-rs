@@ -41,12 +41,14 @@ TRAIT_SCOPES = {
     "Credentials": ["org", "inbox", "pod"],
     "AuditLogs": ["org", "pod"],
     "Browsers": ["org", "inbox", "pod"],
+    "Addresses": ["org", "pod"],
 }
 
 # types file -> spec schema family prefixes. Shared-enum and pagination
 # schemas that aren't struct fields are filtered below.
 FAMILY_PREFIXES = {
     "inboxes.rs": ["inboxes_"],
+    "addresses.rs": ["addresses_"],
     "threads.rs": ["threads_"],
     "messages.rs": ["messages_", "agentArmor_"],
     "attachments.rs": ["attachments_"],
